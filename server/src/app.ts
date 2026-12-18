@@ -3,19 +3,31 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { getEnv, type EnvConfig } from './config/env.js';
+import type { EmailAdapter } from './integrations/email.adapter.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { apiRouter } from './routes/index.js';
 import { AppError } from './utils/AppError.js';
 
+export interface AppDependencies {
+  emailAdapter?: EmailAdapter;
+}
+
 /**
  * Builds and configures the Express application instance without binding a port.
  */
-export function createApp(envConfig?: EnvConfig): Express {
+export function createApp(
+  envConfig?: EnvConfig,
+  deps?: AppDependencies,
+): Express {
   const cfg = envConfig ?? getEnv();
   const app = express();
   const allowedOrigins = new Set(cfg.clientOriginList);
 
+  app.locals.envConfig = cfg;
+  if (deps?.emailAdapter) {
+    app.locals.emailAdapter = deps.emailAdapter;
+  }
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 

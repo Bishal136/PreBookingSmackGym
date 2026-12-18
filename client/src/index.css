@@ -1,1 +1,79 @@
 @import "tailwindcss";
+
+@theme {
+  /* Penpot Library Core Palette */
+  --color-canvas: #101212;
+  --color-canvas-deep: #090b0b;
+  --color-canvas-band: #0c0f0f;
+  --color-canvas-admin: #0e1010;
+  --color-canvas-footer: #070909;
+  --color-surface: #1a1d1d;
+  --color-surface-card: #121515;
+  --color-surface-panel: #141717;
+  --color-surface-input: #0a0d0d;
+  --color-surface-input-admin: #171a1a;
+  --color-surface-raised: #222626;
+  --color-line: #2e3434;
+  --color-line-subtle: #232828;
+  --color-line-admin: #222727;
+
+  /* Light Editorial Showcase Surface (Section 03) */
+  --color-light-canvas: #f4f5f1;
+  --color-light-stage: #e8ebe4;
+  --color-light-line: #dfe2db;
+  --color-ink-dark: #0a0c0c;
+  --color-ink-dark-muted: #545c5c;
+  --color-ink-dark-kicker: #4b5454;
+
+  /* Text & Brand Accents */
+  --color-primary: #ffffff;
+  --color-primary-soft: #f5f7f7;
+  --color-muted: #a1a8a8;
+  --color-subtle: #7d8585;
+  --color-meta: #6e7676;
+
+  --color-electric-lime: #c7ff00;
+  --color-lime-press: #b0e000;
+  --color-on-lime: #101212;
+
+  /* Semantic Status */
+  --color-success: #22c55e;
+  --color-emerald-live: #34d399;
+  --color-safety-red: #ff4b4b;
+  --color-clinical-red: #d92d20;
+  --color-danger-surface: #2a1314;
+  --color-warning: #f5a524;
+  --color-info: #5eb4ff;
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Anton", Impact, sans-serif;
+  --font-condensed: "Oswald", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas-deep);
+    color: var(--color-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
