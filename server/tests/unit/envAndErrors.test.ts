@@ -35,12 +35,38 @@ describe('parseEnv & core utils', () => {
     } as NodeJS.ProcessEnv);
 
     expect(cfg.port).toBe(5000);
+    expect(cfg.cookieSecure).toBe('auto');
     expect(cfg.inviteResendCooldownMinutes).toBe(10);
     expect(cfg.allowedAdminDomains).toEqual(['smackgym.co.uk', 'ops.smackgym.co.uk']);
     expect(cfg.clientOriginList).toEqual([
       'http://localhost:5173',
       'https://smackgym.co.uk',
     ]);
+
+    const forced = parseEnv({
+      NODE_ENV: 'production',
+      PORT: '5000',
+      MONGODB_URI: 'mongodb+srv://user:pass@cluster.mongodb.net/smackgym',
+      CLIENT_ORIGIN: 'https://smackgym.co.uk',
+      JWT_ACCESS_SECRET: 'a'.repeat(32),
+      JWT_REFRESH_SECRET: 'b'.repeat(32),
+      COOKIE_SECURE: 'true',
+      EMAIL_FROM: 'waitlist@smackgym.co.uk',
+    } as NodeJS.ProcessEnv);
+    expect(forced.cookieSecure).toBe('true');
+
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'production',
+        PORT: '5000',
+        MONGODB_URI: 'mongodb://127.0.0.1:27017/smackgym_test',
+        CLIENT_ORIGIN: 'https://smackgym.co.uk',
+        JWT_ACCESS_SECRET: 'a'.repeat(32),
+        JWT_REFRESH_SECRET: 'b'.repeat(32),
+        COOKIE_SECURE: 'invalid',
+        EMAIL_FROM: 'waitlist@smackgym.co.uk',
+      } as NodeJS.ProcessEnv),
+    ).toThrow();
   });
 
   it('creates operational AppError and forwards async rejection in catchAsync', async () => {

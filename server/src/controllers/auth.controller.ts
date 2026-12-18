@@ -5,7 +5,10 @@ import {
   buildGoogleAuthUrl,
   verifyGoogleStaffCallback,
 } from '../config/googleOAuth.js';
-import { buildCookieOptions } from '../middleware/requireAdminAuth.js';
+import {
+  buildCookieOptions,
+  resolveCookieSecure,
+} from '../middleware/requireAdminAuth.js';
 import {
   getAdminProfile,
   loginWithGoogleProfile,
@@ -38,6 +41,7 @@ function setSessionCookies(
   res: Response,
   cfg: EnvConfig,
   session: AuthSessionResult,
+  req?: Request,
 ): void {
   res.cookie(
     ACCESS_COOKIE_NAME,
@@ -45,6 +49,7 @@ function setSessionCookies(
     buildCookieOptions(
       cfg,
       session.rememberMe ? ACCESS_TOKEN_MAX_AGE_MS : undefined,
+      req,
     ),
   );
   res.cookie(
@@ -53,12 +58,17 @@ function setSessionCookies(
     buildCookieOptions(
       cfg,
       session.rememberMe ? REFRESH_TOKEN_PERSISTENT_MAX_AGE_MS : undefined,
+      req,
     ),
   );
 }
 
-function clearSessionCookies(res: Response, cfg: EnvConfig): void {
-  const clearOpts = buildCookieOptions(cfg);
+function clearSessionCookies(
+  res: Response,
+  cfg: EnvConfig,
+  req?: Request,
+): void {
+  const clearOpts = buildCookieOptions(cfg, undefined, req);
   res.clearCookie(ACCESS_COOKIE_NAME, clearOpts);
   res.clearCookie(REFRESH_COOKIE_NAME, clearOpts);
 }
@@ -68,7 +78,7 @@ export const login = catchAsync(async (req: Request, res: Response) => {
   const dto = (res.locals.validated?.body ?? req.body) as LoginDto;
   const session = await loginWithPassword(dto, cfg);
 
-  setSessionCookies(res, cfg, session);
+  setSessionCookies(res, cfg, session, req);
   res.status(200).json({
     success: true,
     data: session.admin,
@@ -77,7 +87,7 @@ export const login = catchAsync(async (req: Request, res: Response) => {
 
 export const logout = catchAsync(async (req: Request, res: Response) => {
   const cfg = resolveEnvConfig(req);
-  clearSessionCookies(res, cfg);
+  clearSessionCookies(res, cfg, req);
   res.status(200).json({
     success: true,
     message: 'Signed out',
@@ -114,7 +124,7 @@ export const startGoogleAuth = catchAsync(async (req: Request, res: Response) =>
 
   res.cookie(OAUTH_STATE_COOKIE, state, {
     httpOnly: true,
-    secure: cfg.nodeEnv === 'production',
+    secure: resolveCookieSecure(cfg, req),
     sameSite: 'lax',
     path: '/api/v1/auth/google',
     maxAge: OAUTH_STATE_MAX_AGE_MS,
@@ -135,7 +145,7 @@ export const handleGoogleCallback = catchAsync(
 
     res.clearCookie(OAUTH_STATE_COOKIE, {
       httpOnly: true,
-      secure: cfg.nodeEnv === 'production',
+      secure: resolveCookieSecure(cfg, req),
       sameSite: 'lax',
       path: '/api/v1/auth/google',
     });
@@ -148,7 +158,7 @@ export const handleGoogleCallback = catchAsync(
     try {
       const profile = await verifyGoogleStaffCallback(code, cfg);
       const session = await loginWithGoogleProfile(profile, cfg);
-      setSessionCookies(res, cfg, session);
+      setSessionCookies(res, cfg, session, req);
       res.redirect(302, `${primaryOrigin}/admin/waitlist`);
     } catch {
       res.redirect(302, `${primaryOrigin}/admin/login?error=unauthorized`);

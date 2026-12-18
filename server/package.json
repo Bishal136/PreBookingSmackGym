@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:admin:prod": "node dist/scripts/seedAdmin.js",
     "create:admin": "tsx src/scripts/createAdmin.ts",
+    "create:admin:prod": "node dist/scripts/createAdmin.js",
     "verify": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "keywords": [],

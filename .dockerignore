@@ -1,0 +1,17 @@
+.git
+.gitignore
+.agents
+docs
+server
+certbot
+scripts
+*.md
+.env
+.env.*
+**/node_modules
+**/dist
+**/dist-ssr
+**/coverage
+client/tests
+*.log
+.DS_Store

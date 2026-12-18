@@ -16,6 +16,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().trim().optional().default(''),
   GOOGLE_CALLBACK_URL: z.string().trim().optional().default(''),
   ADMIN_ALLOWED_DOMAINS: z.string().optional().default('smackgym.co.uk'),
+  COOKIE_SECURE: z.enum(['auto', 'true', 'false']).default('auto'),
   RESEND_API_KEY: z.string().trim().optional().default(''),
   EMAIL_FROM: z.string().trim().email('EMAIL_FROM must be a valid email address'),
   INVITE_RESEND_COOLDOWN_MINUTES: z.coerce.number().int().min(1).default(10),
@@ -32,6 +33,7 @@ export interface EnvConfig {
   googleClientSecret: string;
   googleCallbackUrl: string;
   allowedAdminDomains: string[];
+  cookieSecure: 'auto' | 'true' | 'false';
   resendApiKey: string;
   emailFrom: string;
   inviteResendCooldownMinutes: number;
@@ -65,6 +67,7 @@ export function parseEnv(raw: NodeJS.ProcessEnv = process.env): EnvConfig {
     googleClientSecret: parsed.GOOGLE_CLIENT_SECRET,
     googleCallbackUrl: parsed.GOOGLE_CALLBACK_URL,
     allowedAdminDomains: splitCsvList(parsed.ADMIN_ALLOWED_DOMAINS, true),
+    cookieSecure: parsed.COOKIE_SECURE,
     resendApiKey: parsed.RESEND_API_KEY,
     emailFrom: parsed.EMAIL_FROM,
     inviteResendCooldownMinutes: parsed.INVITE_RESEND_COOLDOWN_MINUTES,

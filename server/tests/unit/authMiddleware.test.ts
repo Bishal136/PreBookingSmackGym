@@ -3,7 +3,10 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseEnv } from '../../src/config/env.js';
-import { requireAdminAuth } from '../../src/middleware/requireAdminAuth.js';
+import {
+  buildCookieOptions,
+  requireAdminAuth,
+} from '../../src/middleware/requireAdminAuth.js';
 import { requireRole } from '../../src/middleware/requireRole.js';
 import { AdminUserModel } from '../../src/models/AdminUser.model.js';
 import { ACCESS_COOKIE_NAME, signAccessToken } from '../../src/utils/jwt.js';
@@ -154,5 +157,46 @@ describe('AdminUserModel, JWT & RBAC middleware', () => {
     const allowedNext = vi.fn();
     requireRole('super_admin', 'ops_admin')(req as never, {} as never, allowedNext);
     expect(allowedNext).toHaveBeenCalledWith();
+  });
+
+  it('resolves cookie secure flag from COOKIE_SECURE and X-Forwarded-Proto', () => {
+    const baseProdEnv = parseEnv({
+      NODE_ENV: 'production',
+      PORT: '5000',
+      MONGODB_URI: 'mongodb://127.0.0.1:27017/smackgym_test',
+      CLIENT_ORIGIN: 'http://203.0.113.10',
+      JWT_ACCESS_SECRET: 'a'.repeat(32),
+      JWT_REFRESH_SECRET: 'b'.repeat(32),
+      EMAIL_FROM: 'waitlist@smackgym.co.uk',
+    } as NodeJS.ProcessEnv);
+
+    expect(
+      buildCookieOptions(baseProdEnv, 60_000, {
+        secure: false,
+        get: (h: string) =>
+          h.toLowerCase() === 'x-forwarded-proto' ? 'http' : undefined,
+      } as never).secure,
+    ).toBe(false);
+
+    expect(
+      buildCookieOptions(baseProdEnv, 60_000, {
+        secure: false,
+        get: (h: string) =>
+          h.toLowerCase() === 'x-forwarded-proto' ? 'https' : undefined,
+      } as never).secure,
+    ).toBe(true);
+
+    expect(
+      buildCookieOptions({ ...baseProdEnv, cookieSecure: 'true' }, 60_000, {
+        secure: false,
+      } as never).secure,
+    ).toBe(true);
+
+    expect(
+      buildCookieOptions({ ...baseProdEnv, cookieSecure: 'false' }, 60_000, {
+        secure: true,
+        get: () => 'https',
+      } as never).secure,
+    ).toBe(false);
   });
 });

@@ -17,13 +17,43 @@ function resolveEnvConfig(req: Request): EnvConfig {
   return appLocals?.envConfig ?? getEnv();
 }
 
+export function resolveCookieSecure(cfg: EnvConfig, req?: Request): boolean {
+  if (cfg.cookieSecure === 'true') {
+    return true;
+  }
+  if (cfg.cookieSecure === 'false') {
+    return false;
+  }
+  if (req) {
+    const forwardedProto =
+      typeof req.get === 'function'
+        ? req.get('x-forwarded-proto')
+        : (req.headers?.['x-forwarded-proto'] as string | string[] | undefined);
+    const rawProto = Array.isArray(forwardedProto)
+      ? forwardedProto[0]
+      : forwardedProto;
+    const proto = rawProto?.split(',')[0]?.trim().toLowerCase();
+    if (proto === 'https') {
+      return true;
+    }
+    if (proto === 'http') {
+      return false;
+    }
+    if (typeof req.secure === 'boolean') {
+      return req.secure;
+    }
+  }
+  return false;
+}
+
 export function buildCookieOptions(
   cfg: EnvConfig,
   maxAgeMs?: number,
+  req?: Request,
 ): CookieOptions {
   return {
     httpOnly: true,
-    secure: cfg.nodeEnv === 'production',
+    secure: resolveCookieSecure(cfg, req),
     sameSite: 'lax',
     path: '/',
     ...(maxAgeMs !== undefined && { maxAge: maxAgeMs }),
@@ -92,6 +122,7 @@ export async function requireAdminAuth(
         buildCookieOptions(
           cfg,
           payload.rememberMe ? ACCESS_TOKEN_MAX_AGE_MS : undefined,
+          req,
         ),
       );
     }

@@ -1,2 +1,20 @@
 .agents
 docs/Note.md
+
+# Environment & secrets
+.env
+.env.*
+!server/.env.example
+
+# Certbot TLS certificates & webroot challenges
+certbot/
+
+# Node dependencies & build outputs
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Logs & OS files
+*.log
+.DS_Store
