@@ -3,6 +3,7 @@ set -eu
 
 # Trim outer whitespace and collapse internal spacing for multi-host server_name
 DOMAIN_VALUE="$(printf '%s' "${DOMAIN_NAME:-}" | awk '{$1=$1; print}')"
+export WEBHOOK_PORT="${WEBHOOK_PORT:-9002}"
 
 if [ -z "$DOMAIN_VALUE" ] || [ "$DOMAIN_VALUE" = "_" ]; then
   export NGINX_SERVER_NAME="_"
@@ -27,10 +28,10 @@ if [ "$ENABLE_HTTPS" != "false" ] && [ -n "${SSL_CERT_NAME:-}" ]; then
 fi
 
 if [ "$TEMPLATE" = "/etc/nginx/smackgym-templates/https.conf.template" ]; then
-  envsubst '$NGINX_SERVER_NAME $SSL_CERT_NAME' < "$TEMPLATE" > /etc/nginx/conf.d/default.conf
+  envsubst '$NGINX_SERVER_NAME $SSL_CERT_NAME $WEBHOOK_PORT' < "$TEMPLATE" > /etc/nginx/conf.d/default.conf
   echo "[nginx] Starting with HTTPS enabled for ${NGINX_SERVER_NAME} (cert: ${SSL_CERT_NAME})"
 else
-  envsubst '$NGINX_SERVER_NAME' < "$TEMPLATE" > /etc/nginx/conf.d/default.conf
+  envsubst '$NGINX_SERVER_NAME $WEBHOOK_PORT' < "$TEMPLATE" > /etc/nginx/conf.d/default.conf
   echo "[nginx] Starting in HTTP mode on port 80 (server_name: ${NGINX_SERVER_NAME})"
 fi
 

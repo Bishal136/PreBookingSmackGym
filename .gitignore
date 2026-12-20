@@ -4,7 +4,12 @@ docs/Note.md
 # Environment & secrets
 .env
 .env.*
+.env.webhook
 !server/.env.example
+
+# Python bytecode
+__pycache__/
+*.py[cod]
 
 # Certbot TLS certificates & webroot challenges
 certbot/
